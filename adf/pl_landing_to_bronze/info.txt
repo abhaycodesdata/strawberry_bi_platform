@@ -1,0 +1,6 @@
+selected resource name:		pl_landing_to_bronze
+selected resource type:		pipeline
+factory name:			adf-strawberry-bi-dev
+factory location:		swedencentral
+subscription id:		8adb39ac-f961-41c3-8502-ec784cfd985a
+time of download (UTC):		Tue, 23 Jun 2026 17:36:18 GMT

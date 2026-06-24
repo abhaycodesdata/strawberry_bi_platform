@@ -1,0 +1,74 @@
+{
+    "name": "ds_source_pms_json",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "ls_adls_strawberry",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "p_directory": {
+                "type": "string",
+                "defaultValue": "source/2026-06-13"
+            },
+            "p_file_name": {
+                "type": "string",
+                "defaultValue": "pms_reservations_20260613.json"
+            }
+        },
+        "annotations": [],
+        "type": "Json",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileName": {
+                    "value": "@dataset().p_file_name",
+                    "type": "Expression"
+                },
+                "folderPath": {
+                    "value": "@dataset().p_directory",
+                    "type": "Expression"
+                },
+                "fileSystem": "strawberry-data"
+            }
+        },
+        "schema": {
+            "type": "object",
+            "properties": {
+                "ID": {
+                    "type": "integer"
+                },
+                "Reservation_no": {
+                    "type": "string"
+                },
+                "Reservation_date": {
+                    "type": "string"
+                },
+                "Updated_time_utc": {
+                    "type": "string"
+                },
+                "Member_id": {
+                    "type": "integer"
+                },
+                "Hotel_id": {
+                    "type": "string"
+                },
+                "Booking_start_date": {
+                    "type": "string"
+                },
+                "Booking_end_date": {
+                    "type": "string"
+                },
+                "Status": {
+                    "type": "string"
+                },
+                "Room_Rate": {
+                    "type": "number"
+                },
+                "Total_amount": {
+                    "type": "number"
+                }
+            }
+        }
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

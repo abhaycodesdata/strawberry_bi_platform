@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.venv/
+venv/
+.env
+.env.*
+
+# Databricks / local artifacts
+.databricks/
+.dbx/
+.ipynb_checkpoints/
+*.dbc
+
+# Secrets and credentials
+*secret*
+*password*
+*credential*
+*.pem
+*.key
+
+# Data and exports
+/data/
+/landing/
+/bronze/
+/exports/
+*.parquet
+*.csv
+*.jsonl
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/

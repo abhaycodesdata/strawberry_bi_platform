@@ -1,0 +1,247 @@
+{
+    "name": "pl_landing_to_bronze",
+    "properties": {
+        "activities": [
+            {
+                "name": "Copy_PMS_Landing_To_Bronze",
+                "type": "Copy",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "JsonSource",
+                        "storeSettings": {
+                            "type": "AzureBlobFSReadSettings",
+                            "recursive": true,
+                            "enablePartitionDiscovery": false
+                        },
+                        "formatSettings": {
+                            "type": "JsonReadSettings"
+                        }
+                    },
+                    "sink": {
+                        "type": "JsonSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings",
+                            "copyBehavior": "PreserveHierarchy"
+                        },
+                        "formatSettings": {
+                            "type": "JsonWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "ds_landing_pms_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('landing/pms/', pipeline().parameters.process_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@concat('pms_reservations_', formatDateTime(pipeline().parameters.process_date,'yyyyMMdd'), '.json')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "ds_bronze_pms_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('bronze/pms/', pipeline().parameters.process_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@concat('pms_reservations_', formatDateTime(pipeline().parameters.process_date,'yyyyMMdd'), '.json')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "ds_landing_membership_csv",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "Copy_PMS_Landing_To_Bronze",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "DelimitedTextSource",
+                        "storeSettings": {
+                            "type": "AzureBlobFSReadSettings",
+                            "recursive": true,
+                            "enablePartitionDiscovery": false
+                        },
+                        "formatSettings": {
+                            "type": "DelimitedTextReadSettings"
+                        }
+                    },
+                    "sink": {
+                        "type": "DelimitedTextSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings",
+                            "copyBehavior": "PreserveHierarchy"
+                        },
+                        "formatSettings": {
+                            "type": "DelimitedTextWriteSettings",
+                            "quoteAllText": true,
+                            "fileExtension": ".txt"
+                        }
+                    },
+                    "enableStaging": false,
+                    "translator": {
+                        "type": "TabularTranslator",
+                        "typeConversion": true,
+                        "typeConversionSettings": {
+                            "allowDataTruncation": true,
+                            "treatBooleanAsNumber": false
+                        }
+                    }
+                },
+                "inputs": [
+                    {
+                        "referenceName": "ds_landing_membership_csv",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('landing/membership/',pipeline().parameters.process_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@concat('membership_snapshot_',formatDateTime(pipeline().parameters.process_date,'yyyyMMdd'),'.csv')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "ds_bronze_membership_csv",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('bronze/membership/',pipeline().parameters.process_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@concat('membership_snapshot_',formatDateTime(pipeline().parameters.process_date,'yyyyMMdd'),'.csv')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ]
+            },
+            {
+                "name": "ds_landing_survey_json",
+                "type": "Copy",
+                "dependsOn": [
+                    {
+                        "activity": "ds_landing_membership_csv",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "source": {
+                        "type": "JsonSource",
+                        "storeSettings": {
+                            "type": "AzureBlobFSReadSettings",
+                            "recursive": true,
+                            "enablePartitionDiscovery": false
+                        },
+                        "formatSettings": {
+                            "type": "JsonReadSettings"
+                        }
+                    },
+                    "sink": {
+                        "type": "JsonSink",
+                        "storeSettings": {
+                            "type": "AzureBlobFSWriteSettings",
+                            "copyBehavior": "PreserveHierarchy"
+                        },
+                        "formatSettings": {
+                            "type": "JsonWriteSettings"
+                        }
+                    },
+                    "enableStaging": false
+                },
+                "inputs": [
+                    {
+                        "referenceName": "ds_landing_survey_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('landing/guest_feedback/',pipeline().parameters.process_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@concat('guest_feedback_',formatDateTime(pipeline().parameters.process_date,'yyyyMMdd'),'.json')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ],
+                "outputs": [
+                    {
+                        "referenceName": "ds_bronze_survey_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('bronze/guest_feedback/',pipeline().parameters.process_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@concat('guest_feedback_',formatDateTime(pipeline().parameters.process_date,'yyyyMMdd'),'.json')",
+                                "type": "Expression"
+                            }
+                        }
+                    }
+                ]
+            }
+        ],
+        "parameters": {
+            "process_date": {
+                "type": "string",
+                "defaultValue": "2026-06-13"
+            }
+        },
+        "annotations": [],
+        "lastPublishTime": "2026-06-15T20:40:05Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}

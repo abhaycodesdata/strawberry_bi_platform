@@ -1,0 +1,62 @@
+{
+    "name": "ds_landing_membership_csv",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "ls_adls_strawberry",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "p_directory": {
+                "type": "String",
+                "defaultValue": "landing/membership/2026-06-13"
+            },
+            "p_file_name": {
+                "type": "String",
+                "defaultValue": "membership_snapshot_20260613.csv"
+            }
+        },
+        "annotations": [],
+        "type": "DelimitedText",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileName": {
+                    "value": "@dataset().p_file_name",
+                    "type": "Expression"
+                },
+                "folderPath": {
+                    "value": "@dataset().p_directory",
+                    "type": "Expression"
+                },
+                "fileSystem": "strawberry-data"
+            },
+            "columnDelimiter": ",",
+            "escapeChar": "\\",
+            "firstRowAsHeader": true,
+            "quoteChar": "\""
+        },
+        "schema": [
+            {
+                "name": "ID",
+                "type": "String"
+            },
+            {
+                "name": "First_name",
+                "type": "String"
+            },
+            {
+                "name": "Last_name",
+                "type": "String"
+            },
+            {
+                "name": "Status",
+                "type": "String"
+            },
+            {
+                "name": "IS_ACTIVE",
+                "type": "String"
+            }
+        ]
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}

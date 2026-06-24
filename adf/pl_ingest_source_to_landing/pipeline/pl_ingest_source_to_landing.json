@@ -1,0 +1,478 @@
+{
+    "name": "pl_ingest_source_to_landing",
+    "properties": {
+        "activities": [
+            {
+                "name": "GetMetadata_PMS",
+                "type": "GetMetadata",
+                "dependsOn": [],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataset": {
+                        "referenceName": "ds_source_pms_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('source/', pipeline().parameters.p_file_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@pipeline().parameters.p_pms_file",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    "fieldList": [
+                        "exists",
+                        "size"
+                    ],
+                    "storeSettings": {
+                        "type": "AzureBlobFSReadSettings",
+                        "recursive": true,
+                        "enablePartitionDiscovery": false
+                    },
+                    "formatSettings": {
+                        "type": "JsonReadSettings"
+                    }
+                }
+            },
+            {
+                "name": "GetMetadata_Membership",
+                "type": "GetMetadata",
+                "dependsOn": [
+                    {
+                        "activity": "If_PMS_File_Exists",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataset": {
+                        "referenceName": "ds_source_membership_csv",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('source/', pipeline().parameters.p_file_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@pipeline().parameters.p_member_file",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    "fieldList": [
+                        "exists",
+                        "size"
+                    ],
+                    "storeSettings": {
+                        "type": "AzureBlobFSReadSettings",
+                        "recursive": true,
+                        "enablePartitionDiscovery": false
+                    },
+                    "formatSettings": {
+                        "type": "DelimitedTextReadSettings"
+                    }
+                }
+            },
+            {
+                "name": "GetMetadata_Survey",
+                "type": "GetMetadata",
+                "dependsOn": [
+                    {
+                        "activity": "If_Membership_File_Exists",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "policy": {
+                    "timeout": "0.12:00:00",
+                    "retry": 0,
+                    "retryIntervalInSeconds": 30,
+                    "secureOutput": false,
+                    "secureInput": false
+                },
+                "userProperties": [],
+                "typeProperties": {
+                    "dataset": {
+                        "referenceName": "ds_source_survey_json",
+                        "type": "DatasetReference",
+                        "parameters": {
+                            "p_directory": {
+                                "value": "@concat('source/', pipeline().parameters.p_file_date)",
+                                "type": "Expression"
+                            },
+                            "p_file_name": {
+                                "value": "@pipeline().parameters.p_survey_file",
+                                "type": "Expression"
+                            }
+                        }
+                    },
+                    "fieldList": [
+                        "exists",
+                        "size"
+                    ],
+                    "storeSettings": {
+                        "type": "AzureBlobFSReadSettings",
+                        "recursive": true,
+                        "enablePartitionDiscovery": false
+                    },
+                    "formatSettings": {
+                        "type": "JsonReadSettings"
+                    }
+                }
+            },
+            {
+                "name": "If_PMS_File_Exists",
+                "type": "IfCondition",
+                "dependsOn": [
+                    {
+                        "activity": "GetMetadata_PMS",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@and(\n activity('GetMetadata_PMS').output.exists,\n greater(activity('GetMetadata_PMS').output.size,0)\n)",
+                        "type": "Expression"
+                    },
+                    "ifFalseActivities": [
+                        {
+                            "name": "Fail_PMS_File_Missing",
+                            "type": "Fail",
+                            "dependsOn": [],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "message": "PMS source file is missing",
+                                "errorCode": "ERR001"
+                            }
+                        }
+                    ],
+                    "ifTrueActivities": [
+                        {
+                            "name": "Copy_PMS",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "JsonSource",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "formatSettings": {
+                                        "type": "JsonReadSettings"
+                                    }
+                                },
+                                "sink": {
+                                    "type": "JsonSink",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSWriteSettings"
+                                    },
+                                    "formatSettings": {
+                                        "type": "JsonWriteSettings"
+                                    }
+                                },
+                                "enableStaging": false
+                            },
+                            "inputs": [
+                                {
+                                    "referenceName": "ds_source_pms_json",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "p_directory": {
+                                            "value": "@concat('source/',pipeline().parameters.p_file_date)",
+                                            "type": "Expression"
+                                        },
+                                        "p_file_name": {
+                                            "value": "@pipeline().parameters.p_pms_file",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "ds_landing_pms_json",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "p_directory": {
+                                            "value": "@concat('landing/pms/',pipeline().parameters.p_file_date)",
+                                            "type": "Expression"
+                                        },
+                                        "p_file_name": {
+                                            "value": "@pipeline().parameters.p_pms_file",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "If_Membership_File_Exists",
+                "type": "IfCondition",
+                "dependsOn": [
+                    {
+                        "activity": "GetMetadata_Membership",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@and(\n activity('GetMetadata_Membership').output.exists,\n greater(activity('GetMetadata_Membership').output.size,0)\n)",
+                        "type": "Expression"
+                    },
+                    "ifFalseActivities": [
+                        {
+                            "name": "Fail_Membership_File_Missing",
+                            "type": "Fail",
+                            "dependsOn": [],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "message": "Membership source file is missing",
+                                "errorCode": "ERR002"
+                            }
+                        }
+                    ],
+                    "ifTrueActivities": [
+                        {
+                            "name": "CopyMembership",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "DelimitedTextSource",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "formatSettings": {
+                                        "type": "DelimitedTextReadSettings"
+                                    }
+                                },
+                                "sink": {
+                                    "type": "DelimitedTextSink",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSWriteSettings"
+                                    },
+                                    "formatSettings": {
+                                        "type": "DelimitedTextWriteSettings",
+                                        "quoteAllText": true,
+                                        "fileExtension": ".txt"
+                                    }
+                                },
+                                "enableStaging": false,
+                                "translator": {
+                                    "type": "TabularTranslator",
+                                    "typeConversion": true,
+                                    "typeConversionSettings": {
+                                        "allowDataTruncation": true,
+                                        "treatBooleanAsNumber": false
+                                    }
+                                }
+                            },
+                            "inputs": [
+                                {
+                                    "referenceName": "ds_source_membership_csv",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "p_directory": {
+                                            "value": "@concat('source/',pipeline().parameters.p_file_date)",
+                                            "type": "Expression"
+                                        },
+                                        "p_file_name": {
+                                            "value": "@pipeline().parameters.p_member_file",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "ds_landing_membership_csv",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "p_directory": {
+                                            "value": "@concat('landing/membership/',pipeline().parameters.p_file_date)",
+                                            "type": "Expression"
+                                        },
+                                        "p_file_name": {
+                                            "value": "@pipeline().parameters.p_member_file",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            },
+            {
+                "name": "If_Survey_File_Exists",
+                "type": "IfCondition",
+                "dependsOn": [
+                    {
+                        "activity": "GetMetadata_Survey",
+                        "dependencyConditions": [
+                            "Succeeded"
+                        ]
+                    }
+                ],
+                "userProperties": [],
+                "typeProperties": {
+                    "expression": {
+                        "value": "@and(\n activity('GetMetadata_Survey').output.exists,\n greater(activity('GetMetadata_Survey').output.size,0)\n)",
+                        "type": "Expression"
+                    },
+                    "ifFalseActivities": [
+                        {
+                            "name": "Fail_Survey_File_Missing",
+                            "type": "Fail",
+                            "dependsOn": [],
+                            "userProperties": [],
+                            "typeProperties": {
+                                "message": "Survey source file is missing",
+                                "errorCode": "ERR003"
+                            }
+                        }
+                    ],
+                    "ifTrueActivities": [
+                        {
+                            "name": "Copy_Survey",
+                            "type": "Copy",
+                            "dependsOn": [],
+                            "policy": {
+                                "timeout": "0.12:00:00",
+                                "retry": 0,
+                                "retryIntervalInSeconds": 30,
+                                "secureOutput": false,
+                                "secureInput": false
+                            },
+                            "userProperties": [],
+                            "typeProperties": {
+                                "source": {
+                                    "type": "JsonSource",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSReadSettings",
+                                        "recursive": true,
+                                        "enablePartitionDiscovery": false
+                                    },
+                                    "formatSettings": {
+                                        "type": "JsonReadSettings"
+                                    }
+                                },
+                                "sink": {
+                                    "type": "JsonSink",
+                                    "storeSettings": {
+                                        "type": "AzureBlobFSWriteSettings"
+                                    },
+                                    "formatSettings": {
+                                        "type": "JsonWriteSettings"
+                                    }
+                                },
+                                "enableStaging": false
+                            },
+                            "inputs": [
+                                {
+                                    "referenceName": "ds_source_survey_json",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "p_directory": {
+                                            "value": "@concat('source/',pipeline().parameters.p_file_date)",
+                                            "type": "Expression"
+                                        },
+                                        "p_file_name": {
+                                            "value": "@pipeline().parameters.p_survey_file",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ],
+                            "outputs": [
+                                {
+                                    "referenceName": "ds_landing_survey_json",
+                                    "type": "DatasetReference",
+                                    "parameters": {
+                                        "p_directory": {
+                                            "value": "@concat('landing/guest_feedback/',pipeline().parameters.p_file_date)",
+                                            "type": "Expression"
+                                        },
+                                        "p_file_name": {
+                                            "value": "@pipeline().parameters.p_survey_file",
+                                            "type": "Expression"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    ]
+                }
+            }
+        ],
+        "parameters": {
+            "p_file_date": {
+                "type": "string",
+                "defaultValue": "2026-06-13"
+            },
+            "p_pms_file": {
+                "type": "string",
+                "defaultValue": "pms_reservations_20260613.json"
+            },
+            "p_member_file": {
+                "type": "string",
+                "defaultValue": "membership_snapshot_20260613.csv"
+            },
+            "p_survey_file": {
+                "type": "string",
+                "defaultValue": "guest_feedback_20260613.json"
+            }
+        },
+        "annotations": [],
+        "lastPublishTime": "2026-06-15T18:55:02Z"
+    },
+    "type": "Microsoft.DataFactory/factories/pipelines"
+}

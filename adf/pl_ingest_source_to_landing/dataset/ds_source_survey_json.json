@@ -1,0 +1,74 @@
+{
+    "name": "ds_source_survey_json",
+    "properties": {
+        "linkedServiceName": {
+            "referenceName": "ls_adls_strawberry",
+            "type": "LinkedServiceReference"
+        },
+        "parameters": {
+            "p_directory": {
+                "type": "string",
+                "defaultValue": "source/2026-06-13"
+            },
+            "p_file_name": {
+                "type": "string",
+                "defaultValue": "guest_feedback_20260613.json"
+            }
+        },
+        "annotations": [],
+        "type": "Json",
+        "typeProperties": {
+            "location": {
+                "type": "AzureBlobFSLocation",
+                "fileName": {
+                    "value": "@dataset().p_file_name",
+                    "type": "Expression"
+                },
+                "folderPath": {
+                    "value": "@dataset().p_directory",
+                    "type": "Expression"
+                },
+                "fileSystem": "strawberry-data"
+            }
+        },
+        "schema": {
+            "type": "object",
+            "properties": {
+                "ID": {
+                    "type": "integer"
+                },
+                "Member_id": {
+                    "type": "integer"
+                },
+                "Is_anonymous": {
+                    "type": "boolean"
+                },
+                "Submitted_on": {
+                    "type": "string"
+                },
+                "Reservation_no": {
+                    "type": "string"
+                },
+                "Question_1": {
+                    "type": "string"
+                },
+                "Answer_1": {
+                    "type": "string"
+                },
+                "Question_2": {
+                    "type": "string"
+                },
+                "Answer_2": {
+                    "type": "string"
+                },
+                "Question_3": {
+                    "type": "string"
+                },
+                "Answer_3": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "type": "Microsoft.DataFactory/factories/datasets"
+}
