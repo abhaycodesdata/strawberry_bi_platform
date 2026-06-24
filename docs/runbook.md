@@ -7,7 +7,7 @@ Set `process_date` to the business date being processed.
 Recommended demo value:
 
 ```text
-2026-06-18
+2026-06-18, 2026-06-19, 2026-06-20
 ```
 
 Run sequence:

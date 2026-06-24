@@ -74,5 +74,3 @@ Recommended workflow dependencies:
 4. Gold core depends on all Silver tables.
 5. Gold marts depend on Gold core.
 6. AI detractor response depends on the Marketing alert mart.
-
-For production, add pipeline-level logging, retry policy, and alerting through ADF/Databricks job notifications, Azure Monitor, or Logic Apps.

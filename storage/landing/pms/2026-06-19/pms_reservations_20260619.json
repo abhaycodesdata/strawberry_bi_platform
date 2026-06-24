@@ -1,0 +1,28 @@
+[
+  {
+    "ID": 10003,
+    "Reservation_no": "RES-STO-001",
+    "Reservation_date": "2026-06-18",
+    "Updated_time_utc": "2026-06-19T01:20:00Z",
+    "Member_id": 501,
+    "Hotel_id": "STO_HUB_01",
+    "Booking_start_date": "2026-06-22",
+    "Booking_end_date": "2026-06-24",
+    "Status": "CheckedOut",
+    "Room_Rate": 1000.0,
+    "Total_amount": 2000.0
+  },
+  {
+    "ID": 10004,
+    "Reservation_no": "RES-STO-002",
+    "Reservation_date": "2026-06-19",
+    "Updated_time_utc": "2026-06-19T04:10:00Z",
+    "Member_id": 501,
+    "Hotel_id": "STO_WTR_02",
+    "Booking_start_date": "2026-06-25",
+    "Booking_end_date": "2026-06-27",
+    "Status": "Confirmed",
+    "Room_Rate": 800.0,
+    "Total_amount": 1600.0
+  }
+]

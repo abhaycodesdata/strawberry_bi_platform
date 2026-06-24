@@ -1,0 +1,28 @@
+[
+  {
+    "ID": 10001,
+    "Reservation_no": "RES-STO-001",
+    "Reservation_date": "2026-06-18",
+    "Updated_time_utc": "2026-06-18T01:10:00Z",
+    "Member_id": 501,
+    "Hotel_id": "STO_HUB_01",
+    "Booking_start_date": "2026-06-22",
+    "Booking_end_date": "2026-06-24",
+    "Status": "Confirmed",
+    "Room_Rate": 1000.0,
+    "Total_amount": 2000.0
+  },
+  {
+    "ID": 10002,
+    "Reservation_no": "RES-OSL-001",
+    "Reservation_date": "2026-06-18",
+    "Updated_time_utc": "2026-06-18T02:30:00Z",
+    "Member_id": 503,
+    "Hotel_id": "OSL_AIR_01",
+    "Booking_start_date": "2026-06-19",
+    "Booking_end_date": "2026-06-20",
+    "Status": "CheckedOut",
+    "Room_Rate": 1200.0,
+    "Total_amount": 1200.0
+  }
+]

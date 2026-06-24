@@ -1,0 +1,13 @@
+[
+  {
+    "ID": 9001,
+    "Member_id": 502,
+    "Is_anonymous": false,
+    "Submitted_on": "2026-06-18T08:15:00Z",
+    "Reservation_no": "RES-GOT-001",
+    "Question_1": "How likely are you to recommend Strawberry to a friend or colleague?",
+    "Answer_1": "9",
+    "Question_2": "How satisfied were you with room cleanliness?",
+    "Answer_2": "8"
+  }
+]

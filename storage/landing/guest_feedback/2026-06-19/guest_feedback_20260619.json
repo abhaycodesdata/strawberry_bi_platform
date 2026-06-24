@@ -1,0 +1,26 @@
+[
+  {
+    "ID": 9002,
+    "Member_id": 501,
+    "Is_anonymous": false,
+    "Submitted_on": "2026-06-19T09:30:00Z",
+    "Reservation_no": "RES-STO-001",
+    "Question_1": "How likely are you to recommend Strawberry to a friend or colleague?",
+    "Answer_1": "4",
+    "Question_2": "How satisfied were you with check-in experience?",
+    "Answer_2": "5",
+    "Question_3": "What could we improve?",
+    "Answer_3": "Long waiting time at reception"
+  },
+  {
+    "ID": 9003,
+    "Member_id": 503,
+    "Is_anonymous": false,
+    "Submitted_on": "2026-06-19T10:15:00Z",
+    "Reservation_no": "RES-OSL-001",
+    "Question_1": "How likely are you to recommend Strawberry to a friend or colleague?",
+    "Answer_1": "8",
+    "Question_2": "Preferred future offer",
+    "Answer_2": "Airport lounge discount"
+  }
+]

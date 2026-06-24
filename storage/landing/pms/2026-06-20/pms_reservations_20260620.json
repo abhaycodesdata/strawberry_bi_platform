@@ -1,0 +1,28 @@
+[
+  {
+    "ID": 10005,
+    "Reservation_no": "RES-GOT-001",
+    "Reservation_date": "2026-06-20",
+    "Updated_time_utc": "2026-06-20T03:45:00Z",
+    "Member_id": 502,
+    "Hotel_id": "GOT_RIV_01",
+    "Booking_start_date": "2026-06-28",
+    "Booking_end_date": "2026-06-30",
+    "Status": "Confirmed",
+    "Room_Rate": 950.0,
+    "Total_amount": 1900.0
+  },
+  {
+    "ID": 10006,
+    "Reservation_no": "RES-OSL-002",
+    "Reservation_date": "2026-06-20",
+    "Updated_time_utc": "2026-06-20T05:20:00Z",
+    "Member_id": 503,
+    "Hotel_id": "OSL_AIR_01",
+    "Booking_start_date": "2026-06-21",
+    "Booking_end_date": "2026-06-22",
+    "Status": "CheckedOut",
+    "Room_Rate": 1300.0,
+    "Total_amount": 1300.0
+  }
+]
